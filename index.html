@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Electricity Bill Estimator Pakistan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Nastaliq+Urdu:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f6f1; --surface:#ffffff; --surface2:#eef2e8; --ink:#142118; --muted:#5a6b5e; --line:#dde5d8;
+  --green:#0b6b3a; --green-dark:#074d29; --amber:#f2b705; --amber-soft:#fff6d6; --red:#c0392b;
+  --radius:18px; --shadow:0 10px 30px rgba(11,60,35,.10);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0e1510; --surface:#17211a; --surface2:#1e2b21; --ink:#eef5ee; --muted:#a8bbaa; --line:#2a3a2e; --amber-soft:#2e2a12; --shadow:0 10px 30px rgba(0,0,0,.35); }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Plus Jakarta Sans",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+a{color:var(--green)}
+button,input,select{font:inherit}
+button,[role="button"],select,input:not([type="checkbox"]){min-height:44px}
+.urdu{font-family:"Noto Nastaliq Urdu",serif;line-height:2}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px 56px}
+
+/* Hero */
+.hero{background:var(--green-dark);color:#fff;border-radius:0 0 28px 28px;padding:28px 0 26px;margin:0 -16px 22px;position:relative;overflow:hidden}
+.hero-inner{max-width:1120px;margin:0 auto;padding:0 20px}
+.hero-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.bolt{width:52px;height:52px;background:var(--amber);border-radius:14px;display:grid;place-items:center;font-size:28px;flex-shrink:0}
+.hero h1{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:10px 0 8px;font-weight:800;letter-spacing:-.02em;max-width:640px}
+.hero h1 em{color:var(--amber);font-style:normal}
+.hero p{margin:0;color:#d6e8d9;max-width:620px;font-size:16px}
+.hero-badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.badge{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);padding:7px 12px;border-radius:999px;font-size:13px;font-weight:600}
+.hero-stat{background:#fff;color:#142118;border-radius:16px;padding:14px 16px;min-width:210px;box-shadow:var(--shadow)}
+.hero-stat small{display:block;color:#5a6b5e;font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:11px}
+.hero-stat strong{font-size:28px;line-height:1}
+.hero-stat span{display:block;font-size:13px;color:#5a6b5e;margin-top:4px}
+
+/* Layout */
+.grid{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+.card h2{margin:0 0 4px;font-size:20px;letter-spacing:-.01em}
+.card h3{margin:22px 0 10px;font-size:16px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 16px}
+label{font-weight:700;font-size:13px;display:block;margin-bottom:6px}
+label span{font-weight:500;color:var(--muted)}
+.field{margin-bottom:16px}
+select,input[type="number"],input[type="text"]{width:100%;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink)}
+select:focus,input:focus{outline:2px solid var(--green);outline-offset:1px;border-color:var(--green)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:520px){.row2{grid-template-columns:1fr}}
+.units-big{display:flex;gap:10px;align-items:stretch}
+.units-big input{font-size:28px;font-weight:800;text-align:center;padding:8px}
+.units-big .unit-label{display:flex;align-items:center;padding:0 14px;background:var(--surface2);border-radius:12px;font-weight:700;white-space:nowrap}
+input[type="range"]{width:100%;accent-color:var(--green);min-height:36px}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.preset{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer;min-height:40px}
+.preset.active{background:var(--green);color:#fff;border-color:var(--green)}
+.seg{display:flex;background:var(--surface2);border-radius:12px;padding:4px;gap:4px}
+.seg button{flex:1;border:0;background:transparent;border-radius:9px;font-weight:700;cursor:pointer;padding:9px 6px;color:var(--muted);min-height:44px;font-size:13.5px}
+.seg button.active{background:var(--surface);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.hint{font-size:13px;color:var(--muted);background:var(--surface2);border-radius:10px;padding:10px 12px;margin-top:8px}
+details{border:1px solid var(--line);border-radius:12px;padding:4px 14px;margin-top:6px}
+summary{cursor:pointer;font-weight:700;padding:10px 0;min-height:44px;display:flex;align-items:center}
+
+/* Receipt */
+.receipt{position:sticky;top:16px}
+@media(max-width:860px){.receipt{position:static}}
+.receipt-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:2px dashed var(--line);padding-bottom:14px;margin-bottom:14px}
+.receipt-head h2{margin:0}
+.total-box{background:var(--green-dark);color:#fff;border-radius:14px;padding:16px;text-align:center;margin:14px 0}
+.total-box small{letter-spacing:.08em;text-transform:uppercase;font-weight:700;font-size:11px;color:#bfe3c9}
+.total-box .amt{font-size:38px;font-weight:800;line-height:1.05}
+.total-box .per{font-size:13px;color:#d6e8d9}
+.line-item{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.line-item:last-child{border-bottom:0}
+.line-item b{white-space:nowrap}
+.line-item span{color:var(--muted)}
+.line-item.total{font-size:16px}
+.slab-bar{display:flex;height:14px;border-radius:999px;overflow:hidden;background:var(--surface2);margin:10px 0 6px}
+.slab-seg{height:100%}
+.slab-legend{font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 14px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.tip{border-radius:12px;padding:12px 14px;font-size:14px;margin-top:14px}
+.tip.save{background:var(--amber-soft);border:1px solid #ecd27a;color:var(--ink)}
+.tip.warn{background:#fdeceb;border:1px solid #f2b8b0;color:var(--ink)}
+@media(prefers-color-scheme:dark){.tip.warn{background:#331a17;border-color:#6b2d25}}
+.btn{width:100%;border:0;border-radius:12px;padding:13px;font-weight:800;cursor:pointer;min-height:48px}
+.btn-primary{background:var(--amber);color:#1a1400}
+.btn-ghost{background:var(--surface2);color:var(--ink);border:1.5px solid var(--line);margin-top:8px}
+.btn:active{transform:scale(.99)}
+
+/* Sections */
+.section{margin-top:20px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th{text-align:left;padding:10px 8px;border-bottom:2px solid var(--line);font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+td{padding:10px 8px;border-bottom:1px solid var(--line)}
+td:last-child,th:last-child{text-align:right;font-variant-numeric:tabular-nums}
+tr.current td{background:var(--amber-soft);font-weight:700}
+.appliance-row{display:grid;grid-template-columns:1.4fr .55fr .7fr .7fr auto;gap:8px;margin-bottom:8px;align-items:end}
+@media(max-width:700px){.appliance-row{grid-template-columns:1fr 1fr;}.appliance-row .del{grid-column:span 2}}
+.appliance-row label{font-size:11px;margin-bottom:3px}
+.del{background:#fdeceb;color:var(--red);border:1px solid #f2b8b0;border-radius:10px;font-weight:800;cursor:pointer;padding:0 12px}
+.add-btn{background:var(--green);color:#fff;border:0;border-radius:12px;padding:11px 16px;font-weight:800;cursor:pointer}
+.appl-total{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--surface2);border-radius:12px;padding:14px;margin-top:12px}
+.appl-total strong{font-size:22px}
+.tips-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:860px){.tips-grid{grid-template-columns:1fr}}
+.tip-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+.tip-card .ic{font-size:22px}
+.tip-card h4{margin:8px 0 4px;font-size:15px}
+.tip-card p{margin:0;color:var(--muted);font-size:14px}
+.disco-grid{display:flex;flex-wrap:wrap;gap:8px}
+.disco-chip{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 13px;font-weight:700;font-size:13px;cursor:pointer;min-height:40px;color:var(--ink)}
+.disco-chip.active{background:var(--green-dark);color:#fff;border-color:var(--green-dark)}
+footer{margin-top:26px;color:var(--muted);font-size:13px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px}
+footer b{color:var(--ink)}
+.toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:18px;background:#142118;color:#fff;padding:12px 18px;border-radius:999px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="hero-top">
+        <div>
+          <div style="display:flex;gap:12px;align-items:center">
+            <div class="bolt" aria-hidden="true">⚡</div>
+            <div>
+              <div style="font-weight:800;letter-spacing:.04em;font-size:13px;color:#f2b705">PAKISTAN • ALL DISCOs</div>
+              <div class="urdu" style="font-size:14px;color:#d6e8d9">بجلی کا بل پہلے سے جان لیں</div>
+            </div>
+          </div>
+          <h1>Bill aane se pehle, <em>bill ka andaza</em> laga lein.</h1>
+          <p>Units likhein — slab-wise rate, fixed charges, FPA, GST aur tamam surcharges ke saath poora estimated bill seconds mein. Koi sign-up nahi, koi personal data nahi.</p>
+          <div class="hero-badges">
+            <span class="badge">✓ Slab-wise breakdown</span>
+            <span class="badge">✓ Protected / Non-Protected</span>
+            <span class="badge">✓ Appliance calculator</span>
+          </div>
+        </div>
+        <div class="hero-stat" aria-label="Example">
+          <small>Example — 300 units</small>
+          <strong id="heroExample">Rs 14,850</strong>
+          <span>Non-protected, takreeban itna bill banta hai. Apna hisab neeche karein ↓</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- CONTROLS -->
+    <section class="card" aria-labelledby="calc-h">
+      <h2 id="calc-h">1 — Apna hisab karein</h2>
+      <p class="sub">Meter par units dekhein ya pichle bill se units likhein. Har change par bill foran update hota hai.</p>
+
+      <div class="field">
+        <label>Units consumed <span>(is mahine ki bijli)</span></label>
+        <div class="units-big">
+          <input type="number" id="units" value="300" min="0" max="5000" step="1" inputmode="numeric" aria-label="Units consumed">
+          <div class="unit-label">units / kWh</div>
+        </div>
+        <input type="range" id="unitsRange" min="0" max="1000" value="300" step="5" aria-label="Units slider">
+        <div class="presets" id="presets">
+          <button class="preset" data-u="50">50</button>
+          <button class="preset" data-u="100">100</button>
+          <button class="preset" data-u="200">200</button>
+          <button class="preset active" data-u="300">300</button>
+          <button class="preset" data-u="500">500</button>
+          <button class="preset" data-u="700">700</button>
+          <button class="preset" data-u="1000">1000</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Consumer type <span>— pichle 6 mahine ke units par munhasir</span></label>
+        <div class="seg" id="consumerSeg" role="group" aria-label="Consumer type">
+          <button data-type="lifeline">Lifeline<br><small>≤ 100 units</small></button>
+          <button data-type="protected">Protected<br><small>≤ 200 units</small></button>
+          <button data-type="nonprotected" class="active">Non-Protected<br><small>200+ units</small></button>
+        </div>
+        <div class="hint" id="consumerHint">Non-Protected: jo ghar aksar 200 se zyada units use karte hain. In ke rates sab se zyada hote hain.</div>
+      </div>
+
+      <div class="row2">
+        <div class="field">
+          <label for="disco">Your DISCO / company</label>
+          <select id="disco">
+            <option value="SEPCO">SEPCO — Sukkur</option>
+            <option value="LESCO">LESCO — Lahore</option>
+            <option value="IESCO">IESCO — Islamabad</option>
+            <option value="KE">K-Electric — Karachi</option>
+            <option value="FESCO">FESCO — Faisalabad</option>
+            <option value="MEPCO">MEPCO — Multan</option>
+            <option value="GEPCO">GEPCO — Gujranwala</option>
+            <option value="HESCO">HESCO — Hyderabad</option>
+            <option value="PESCO">PESCO — Peshawar</option>
+            <option value="QESCO">QESCO — Quetta</option>
+            <option value="TESCO">TESCO — Tribal Areas</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="phase">Meter type</label>
+          <select id="phase">
+            <option value="single">Single Phase</option>
+            <option value="three">Three Phase</option>
+          </select>
+        </div>
+      </div>
+
+      <details>
+        <summary>Advanced — FPA, QTA aur doosre charges badlein</summary>
+        <div style="padding:6px 0 12px">
+          <div class="row2">
+            <div class="field">
+              <label for="fpa">Fuel Price Adjustment <span>Rs / unit</span></label>
+              <input type="number" id="fpa" value="1.85" step="0.01" min="-5" max="20">
+            </div>
+            <div class="field">
+              <label for="qta">Quarterly Adjustment <span>Rs / unit</span></label>
+              <input type="number" id="qta" value="0" step="0.01" min="-5" max="20">
+            </div>
+          </div>
+          <div class="row2">
+            <div class="field">
+              <label for="gst">GST <span>%</span></label>
+              <input type="number" id="gst" value="18" step="0.5" min="0" max="30">
+            </div>
+            <div class="field">
+              <label for="arrears">Previous arrears <span>Rs (agar hon)</span></label>
+              <input type="number" id="arrears" value="0" step="100" min="0">
+            </div>
+          </div>
+          <p class="sub" style="margin:0">FPA har mahine badalta hai — apne pichle bill par likha FPA rate yahan daal dein to estimate aur qareeb ho jayega.</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- RECEIPT -->
+    <section class="card receipt" aria-labelledby="bill-h">
+      <div class="receipt-head">
+        <div>
+          <h2 id="bill-h">Estimated Bill</h2>
+          <p class="sub" style="margin:2px 0 0" id="billMeta">SEPCO • Non-Protected • Single Phase</p>
+        </div>
+        <div style="text-align:right">
+          <div style="font-weight:800;font-size:22px" id="perUnitTop">—</div>
+          <div style="font-size:12px;color:var(--muted)">avg. Rs / unit<br>(sab charges mila kar)</div>
+        </div>
+      </div>
+
+      <div>
+        <label style="margin-bottom:2px">Slab breakdown — <span id="slabSummary">300 units</span></label>
+        <div class="slab-bar" id="slabBar"></div>
+        <div class="slab-legend" id="slabLegend"></div>
+      </div>
+
+      <div class="total-box">
+        <small>Total payable (estimate)</small>
+        <div class="amt" id="totalAmt">Rs 0</div>
+        <div class="per" id="totalPer">— per day • — per year at this usage</div>
+      </div>
+
+      <div id="breakdown"></div>
+
+      <div id="tipBox"></div>
+
+      <button class="btn btn-primary" id="copyBtn" style="margin-top:16px">📋 Bill summary copy karein</button>
+      <button class="btn btn-ghost" id="whatsappBtn">WhatsApp par bhejne ke liye text banayein</button>
+      <p class="sub" style="margin-top:10px;text-align:center">Ye sirf estimate hai — asal bill FPA, reading dates aur DISCO charges se thoda farq ho sakta hai.</p>
+    </section>
+  </div>
+
+  <!-- APPLIANCE CALCULATOR -->
+  <section class="card section" aria-labelledby="appl-h">
+    <h2 id="appl-h">2 — Units kahan kharch hote hain?</h2>
+    <p class="sub">Apne ghar ke appliances likhein — ye khud bata dega ke mahine ke kitne units bante hain, aur bill mein kitna hissa kis cheez ka hai. AC aur fridge sab se zyada kharch karte hain. Note: Fridge / freezer ka compressor poore 24 ghante nahi chalta — takreeban 60% waqt chalta hai, is liye in ka hisab effective ~14.4 ghante / din par lagaya gaya hai.</p>
+    <div id="applRows"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px">
+      <button class="add-btn" id="addAppliance">+ Appliance add karein</button>
+    </div>
+    <div class="appl-total">
+      <div>
+        <div style="font-size:13px;color:var(--muted);font-weight:700">IN APPLIANCES SE TOTAL</div>
+        <strong id="applUnits">0 units / month</strong>
+        <span style="color:var(--muted)" id="applCost"></span>
+      </div>
+      <button class="add-btn" id="useAppliances" style="background:var(--amber);color:#1a1400">Ye units bill mein use karein ↑</button>
+    </div>
+  </section>
+
+  <!-- SLAB TABLE -->
+  <section class="card section" aria-labelledby="slab-h">
+    <h2 id="slab-h">3 — Slab rates samjhein</h2>
+    <p class="sub">Bijli slab system par chalti hai: rate slab-wise lagta hai — pehle 100 units saste rate par, agle 100 us se mehnge rate par, aur us se agle aur mehnge rate par. Poora bill ek hi rate par nahi banta; sirf jo units upar wale slab mein jate hain, unhi par mehnga rate lagta hai. Albatta, agar aap Protected category mein hain aur 200 se upar chale jayein to aap ki category Non-Protected mein badal sakti hai — us ka asar alag hai. Neeche wali table aap ke selected consumer type ki hai.</p>
+    <div style="overflow-x:auto">
+      <table aria-label="Slab rates">
+        <thead><tr><th>Slab</th><th>Units</th><th>Rate / unit</th></tr></thead>
+        <tbody id="slabTable"></tbody>
+      </table>
+    </div>
+    <h3>Fixed charges aur taxes (estimate mein shamil)</h3>
+    <table aria-label="Other charges">
+      <tbody>
+        <tr><td>Fixed charges</td><td>Consumer type aur units ke hisab se Rs 200 – 1,000 / month</td></tr>
+        <tr><td>Meter rent</td><td>Single phase Rs 25 • Three phase Rs 50</td></tr>
+        <tr><td>GST</td><td>18% (bijli ki qeemat + FPA par)</td></tr>
+        <tr><td>Electricity Duty</td><td>1.5%</td></tr>
+        <tr><td>Neelum-Jhelum Surcharge</td><td>Rs 0.10 / unit</td></tr>
+        <tr><td>TV Licence Fee</td><td>Rs 35 / month</td></tr>
+      </tbody>
+    </table>
+    <h3>Apni company chunein</h3>
+    <div class="disco-grid" id="discoChips"></div>
+    <p class="sub" style="margin-top:10px">Base tariff poore Pakistan mein NEPRA tay karta hai — DISCO badalne se base rate nahi badalta, lekin FPA aur kuch charges mein mamuli farq aa sakta hai.</p>
+  </section>
+
+  <!-- TIPS -->
+  <section class="section" aria-labelledby="tips-h">
+    <h2 id="tips-h" style="margin:0 0 12px;font-size:22px">Bill kam karne ke 6 asaan tareeqe</h2>
+    <div class="tips-grid">
+      <div class="tip-card"><div class="ic">❄️</div><h4>AC 27–28° par rakhein</h4><p>Har 1 degree kam karne se AC ka kharch takreeban 3–4% barh jata hai. 26° ki jagah 28° + pankha = waisa hi sukoon, kam bill.</p></div>
+      <div class="tip-card"><div class="ic">🌀</div><h4>Inverter fan lagayein</h4><p>Aam fan 80–100W leta hai, inverter / BLDC fan sirf 30–35W. 3 fan, 12 ghante roz = mahine mein takreeban 55 units ki bachat.</p></div>
+      <div class="tip-card"><div class="ic">🎯</div><h4>200 units ki had rakhein</h4><p>Agar aap Protected category mein hain to 200 units se upar jane par rate achanak barh jata hai. Aakhri hafte mein kharch ghata lein.</p></div>
+      <div class="tip-card"><div class="ic">🧺</div><h4>Iron aur motor ikatthe na chalyein</h4><p>Iron (1000W), motor pump aur microwave sab heavy hain. In ko din mein phaila kar chalyein, khaas kar peak hours (shaam 6–11) mein kam.</p></div>
+      <div class="tip-card"><div class="ic">💡</div><h4>LED aur standby band</h4><p>Purane bulb LED se badlein aur TV / charger ka switch band rakhein — standby par bhi bijli kharch hoti rehti hai.</p></div>
+      <div class="tip-card"><div class="ic">🧊</div><h4>Fridge ki setting theek karein</h4><p>Fridge ko deewar se 4–6 inch door rakhein, darwaza bar bar na kholein, aur medium setting rakhein — ye 24 ghante chalta hai, choti bachat bari banti hai.</p></div>
+    </div>
+  </section>
+
+  <footer>
+    <b>Disclaimer:</b> Ye tool sirf andaza (estimate) deta hai. Rates NEPRA ke residential base tariff (FY 2024-25 structure) par mabni hain — Protected: 1–100 units Rs 10.54, 101–200 Rs 13.01; Lifeline: 1–50 Rs 3.95, 51–100 Rs 7.74; Non-Protected: 1–100 Rs 23.59, 101–200 Rs 30.07, 201–300 Rs 34.26, 301–400 Rs 39.15, 401–500 Rs 41.36, 501–600 Rs 42.53, 601–700 Rs 43.65, 700+ Rs 48.84 per unit. Asal bill mein FPA, Quarterly Adjustment, reading period, late surcharge aur DISCO ke apne charges se farq aa sakta hai. Tasdeeq ke liye apna asal bill ya apni DISCO ki official website check karein. Is page par koi personal data save nahi hota — hisab aap ke phone / browser mein hi hota hai.
+  </footer>
+</div>
+
+<div class="toast" id="toast">Copy ho gaya ✓</div>
+
+<script>
+var SLABS = {
+  lifeline: [
+    {from:1,to:50,rate:3.95,color:"#2e9e5b"},
+    {from:51,to:100,rate:7.74,color:"#7bc47f"},
+    {from:101,to:200,rate:13.01,color:"#f2b705"},
+    {from:201,to:300,rate:34.26,color:"#e67e22"},
+    {from:301,to:99999,rate:39.15,color:"#c0392b"}
+  ],
+  protected: [
+    {from:1,to:100,rate:10.54,color:"#2e9e5b"},
+    {from:101,to:200,rate:13.01,color:"#f2b705"},
+    {from:201,to:300,rate:34.26,color:"#e67e22"},
+    {from:301,to:99999,rate:39.15,color:"#c0392b"}
+  ],
+  nonprotected: [
+    {from:1,to:100,rate:23.59,color:"#2e9e5b"},
+    {from:101,to:200,rate:30.07,color:"#8bc34a"},
+    {from:201,to:300,rate:34.26,color:"#f2b705"},
+    {from:301,to:400,rate:39.15,color:"#fb8c00"},
+    {from:401,to:500,rate:41.36,color:"#e67e22"},
+    {from:501,to:600,rate:42.53,color:"#d35400"},
+    {from:601,to:700,rate:43.65,color:"#c0392b"},
+    {from:701,to:99999,rate:48.84,color:"#8e241f"}
+  ]
+};
+var LABELS = {lifeline:"Lifeline", protected:"Protected", nonprotected:"Non-Protected"};
+var HINTS = {
+  lifeline:"Lifeline: sirf un gharon ke liye jo lagatar 50–100 units se kam use karte hain. Sab se sasta rate.",
+  protected:"Protected: pichle 6 mahine mein har mahine 200 ya kam units. Rate kam rehta hai — lekin ek mahina bhi 200 se upar gaya to category badal sakti hai.",
+  nonprotected:"Non-Protected: jo ghar aksar 200 se zyada units use karte hain. In ke rates sab se zyada hote hain."
+};
+var state = {type:"nonprotected"};
+
+function fmt(n){ return "Rs " + Math.round(n).toLocaleString("en-PK"); }
+function num(id){ var v = parseFloat(document.getElementById(id).value); return isNaN(v)?0:v; }
+
+function fixedCharge(type, units){
+  if(units<=0) return 0;
+  if(type==="lifeline") return 200;
+  if(type==="protected") return 200;
+  if(units<=200) return 300;
+  if(units<=300) return 400;
+  if(units<=400) return 600;
+  if(units<=500) return 800;
+  return 1000;
+}
+
+function calc(){
+  var units = Math.max(0, Math.floor(num("units")));
+  var type = state.type;
+  var slabs = SLABS[type];
+  var breakdownSlabs = [], energy = 0;
+  slabs.forEach(function(s){
+    if(units >= s.from){
+      var u = Math.min(units, s.to) - s.from + 1;
+      if(u>0){ breakdownSlabs.push({label:(s.to>9000? s.from+"+": s.from+"–"+s.to), units:u, rate:s.rate, amt:u*s.rate, color:s.color}); energy += u*s.rate; }
+    }
+  });
+  var fixed = fixedCharge(type, units);
+  var meterRent = units===0?0:(document.getElementById("phase").value==="three"?50:25);
+  var fpaAmt = units * num("fpa");
+  var qtaAmt = units * num("qta");
+  var subtotal = energy + fixed + meterRent + fpaAmt + qtaAmt;
+  var gstAmt = subtotal * (num("gst")/100);
+  var dutyAmt = (energy + fpaAmt) * 0.015;
+  var njAmt = units * 0.10;
+  var tvFee = units===0?0:35;
+  var arrears = num("arrears");
+  var total = subtotal + gstAmt + dutyAmt + njAmt + tvFee + arrears;
+
+  // UI updates
+  document.getElementById("unitsRange").value = Math.min(1000, units);
+  document.querySelectorAll(".preset").forEach(function(b){ b.classList.toggle("active", parseInt(b.dataset.u)===units); });
+  var discoSel = document.getElementById("disco");
+  var discoName = discoSel.options[discoSel.selectedIndex].text;
+  document.getElementById("billMeta").textContent = discoName + " • " + LABELS[type] + " • " + (document.getElementById("phase").value==="three"?"Three Phase":"Single Phase");
+  document.getElementById("slabSummary").textContent = units + " units";
+  document.getElementById("totalAmt").textContent = fmt(total);
+  document.getElementById("perUnitTop").textContent = units>0 ? fmt(total/units) : "—";
+  var roundedTotal = Math.round(total);
+  document.getElementById("totalPer").textContent = units>0 ? (fmt(roundedTotal/30) + " per day • " + fmt(roundedTotal*12) + " per year at this usage") : "Units likhein to hisab shuru hoga";
+  document.getElementById("heroExample").textContent = fmt(total);
+
+  // Slab bar + legend
+  var bar = document.getElementById("slabBar"), legend = document.getElementById("slabLegend");
+  bar.innerHTML=""; legend.innerHTML="";
+  if(units===0){ bar.innerHTML='<div style="flex:1;text-align:center;font-size:12px;padding:2px;color:var(--muted)">0 units</div>'; }
+  breakdownSlabs.forEach(function(s){
+    var d=document.createElement("div"); d.className="slab-seg"; d.style.width=(s.units/units*100)+"%"; d.style.background=s.color; d.title=s.label+": "+s.units+" units"; bar.appendChild(d);
+    var sp=document.createElement("span"); sp.innerHTML='<span class="dot" style="background:'+s.color+'"></span>'+s.label+' units: '+s.units+' × Rs '+s.rate.toFixed(2); legend.appendChild(sp);
+  });
+
+  // Breakdown lines
+  var rows = [];
+  breakdownSlabs.forEach(function(s){ rows.push([s.units+" units × Rs "+s.rate.toFixed(2), "Slab "+s.label, s.amt]); });
+  rows.push(["Fixed charges","Consumer type ke hisab se",fixed]);
+  rows.push(["Meter rent","",meterRent]);
+  if(fpaAmt) rows.push(["Fuel Price Adjustment (FPA)", units+" × Rs "+num("fpa").toFixed(2), fpaAmt]);
+  if(qtaAmt) rows.push(["Quarterly Adjustment (QTA)", units+" × Rs "+num("qta").toFixed(2), qtaAmt]);
+  rows.push(["GST ("+num("gst")+"%)","",gstAmt]);
+  rows.push(["Electricity Duty (1.5%)","",dutyAmt]);
+  rows.push(["Neelum-Jhelum Surcharge","Rs 0.10 / unit",njAmt]);
+  rows.push(["TV Licence Fee","",tvFee]);
+  if(arrears) rows.push(["Previous arrears","",arrears]);
+  var html = rows.map(function(r){ return '<div class="line-item"><div>'+r[0]+(r[1]?'<br><span>'+r[1]+'</span>':"")+'</div><b>'+fmt(r[2])+'</b></div>'; }).join("");
+  html += '<div class="line-item total"><div><b>Total</b></div><b>'+fmt(total)+'</b></div>';
+  document.getElementById("breakdown").innerHTML = html;
+
+  // Slab table
+  var tb = document.getElementById("slabTable"); tb.innerHTML="";
+  slabs.forEach(function(s){
+    var tr=document.createElement("tr");
+    var isCurrent = units>=s.from && units<=s.to;
+    if(isCurrent) tr.className="current";
+    tr.innerHTML="<td>"+(s.to>9000? s.from+" se upar": s.from+" – "+s.to)+"</td><td>"+(s.to>9000? s.from+"+": (s.to-s.from+1))+"</td><td>Rs "+s.rate.toFixed(2)+(isCurrent?" ← aap yahan hain":"")+"</td>";
+    tb.appendChild(tr);
+  });
+
+  // Tip box
+  var tipBox = document.getElementById("tipBox"); tipBox.innerHTML="";
+  if(type==="protected" && units>200){
+    tipBox.innerHTML='<div class="tip warn"><b>⚠ Khayal karein:</b> Aap Protected category mein 200 se upar chale gaye hain ('+units+' units). Is se rate bhi barhta hai aur Protected status bhi khatre mein par sakta hai. 200 ya kam rakhein.</div>';
+  } else if(type!=="lifeline" && units>0){
+    // find saving if drop to previous slab boundary
+    var boundaries=[100,200,300,400,500,600,700];
+    var target=null;
+    for(var i=boundaries.length-1;i>=0;i--){ if(units>boundaries[i]){ target=boundaries[i]; break; } }
+    if(target && units-target<=120){
+      var saved = total - calcTotalFor(target, type);
+      if(saved>200){
+        tipBox.innerHTML='<div class="tip save"><b>💡 Bachat ka mauqa:</b> Agar aap '+(units-target)+' units kam kar ke <b>'+target+' units</b> par aa jayein, to bill takreeban <b>'+fmt(saved)+'</b> kam ho jayega — kyun ke mehnga slab khatam ho jayega.</div>';
+      }
+    }
+  }
+  updateApplianceCost(total, units);
+  return total;
+}
+function calcTotalFor(units, type){
+  var slabs=SLABS[type], energy=0;
+  slabs.forEach(function(s){ if(units>=s.from){ var u=Math.min(units,s.to)-s.from+1; if(u>0) energy+=u*s.rate; } });
+  var fixed=fixedCharge(type,units), meterRent=units===0?0:(document.getElementById("phase").value==="three"?50:25);
+  var fpaAmt=units*num("fpa"), qtaAmt=units*num("qta");
+  var sub=energy+fixed+meterRent+fpaAmt+qtaAmt;
+  return sub + sub*(num("gst")/100) + (energy+fpaAmt)*0.015 + units*0.10 + (units===0?0:35) + num("arrears");
+}
+
+/* Consumer segment */
+document.getElementById("consumerSeg").addEventListener("click", function(e){
+  var btn = e.target.closest("button"); if(!btn) return;
+  state.type = btn.dataset.type;
+  document.querySelectorAll("#consumerSeg button").forEach(function(b){ b.classList.toggle("active", b===btn); });
+  document.getElementById("consumerHint").textContent = HINTS[state.type];
+  // auto-adjust units hint for lifeline/protected presets is left to user
+  calc();
+});
+document.getElementById("presets").addEventListener("click", function(e){
+  var b=e.target.closest(".preset"); if(!b) return;
+  document.getElementById("units").value=b.dataset.u; calc();
+});
+document.getElementById("units").addEventListener("input", calc);
+document.getElementById("unitsRange").addEventListener("input", function(){ document.getElementById("units").value=this.value; calc(); });
+["disco","phase","fpa","qta","gst","arrears"].forEach(function(id){ document.getElementById(id).addEventListener("input", calc); document.getElementById(id).addEventListener("change", calc); });
+
+/* DISCO chips */
+var discos=["SEPCO","LESCO","IESCO","KE","FESCO","MEPCO","GEPCO","HESCO","PESCO","QESCO"];
+var chips=document.getElementById("discoChips");
+discos.forEach(function(d){
+  var b=document.createElement("button"); b.className="disco-chip"+(d==="SEPCO"?" active":""); b.textContent=d;
+  b.addEventListener("click", function(){
+    document.getElementById("disco").value=d;
+    document.querySelectorAll(".disco-chip").forEach(function(c){c.classList.toggle("active",c===b);});
+    calc();
+  });
+  chips.appendChild(b);
+});
+document.getElementById("disco").addEventListener("change", function(){
+  document.querySelectorAll(".disco-chip").forEach(function(c){ c.classList.toggle("active", c.textContent===this.value); }.bind(this));
+});
+
+/* Copy / WhatsApp */
+function billText(){
+  var units=num("units"), total=document.getElementById("totalAmt").textContent;
+  return "Bijli Bill Estimate ("+document.getElementById("disco").value+")\nUnits: "+units+" • Type: "+LABELS[state.type]+"\nEstimated Bill: "+total+"\n(Avg "+document.getElementById("perUnitTop").textContent+" per unit, sab taxes ke saath)";
+}
+function showToast(msg){ var t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(function(){t.classList.remove("show");},2200); }
+document.getElementById("copyBtn").addEventListener("click", function(){
+  var txt=billText();
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(function(){showToast("Bill summary copy ho gaya ✓");}, function(){showToast(txt);}); }
+  else showToast(txt);
+});
+document.getElementById("whatsappBtn").addEventListener("click", function(){
+  var txt=billText();
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(function(){showToast("Text copy ho gaya — WhatsApp mein paste kar dein ✓");}); }
+  else showToast("Text tayyar hai — copy kar ke WhatsApp par bhejein");
+});
+
+/* Appliances */
+var APPLIANCES=[
+  {name:"AC — 1.5 Ton (Inverter)", watts:1500},
+  {name:"AC — 1 Ton (Inverter)", watts:1100},
+  {name:"AC — 1.5 Ton (Non-Inverter)", watts:1800},
+  {name:"Ceiling Fan (aam)", watts:80},
+  {name:"Ceiling Fan (Inverter / BLDC)", watts:35},
+  {name:"Refrigerator", watts:180},
+  {name:"LED Bulb / Light", watts:12},
+  {name:"LED TV", watts:100},
+  {name:"Washing Machine", watts:500},
+  {name:"Water Motor Pump (1 HP)", watts:750},
+  {name:"Iron (Istri)", watts:1000},
+  {name:"Air Cooler", watts:200},
+  {name:"Microwave Oven", watts:1200},
+  {name:"Laptop / Computer", watts:65},
+  {name:"Freezer (Deep)", watts:250},
+  {name:"Electric Kettle", watts:1500}
+];
+var applRows=document.getElementById("applRows");
+function addApplianceRow(idx, qty, hours){
+  var row=document.createElement("div"); row.className="appliance-row";
+  var opts=APPLIANCES.map(function(a,i){ return '<option value="'+i+'"'+(i===idx?" selected":"")+'>'+a.name+" — "+a.watts+"W</option>"; }).join("");
+  row.innerHTML='<div><label>Appliance</label><select class="a-name">'+opts+'</select></div>'+
+    '<div><label>Qty</label><input type="number" class="a-qty" value="'+(qty||1)+'" min="1" max="30"></div>'+
+    '<div><label>Hours / day</label><input type="number" class="a-hrs" value="'+(hours||6)+'" min="0" max="24" step="0.5"></div>'+
+    '<div><label>Units / month</label><input type="text" class="a-units" readonly tabindex="-1"></div>'+
+    '<button class="del" aria-label="Remove appliance">✕</button>';
+  row.querySelector(".del").addEventListener("click", function(){ row.remove(); calcAppliances(); });
+  row.querySelectorAll("select,input").forEach(function(el){ el.addEventListener("input", calcAppliances); el.addEventListener("change", calcAppliances); });
+  applRows.appendChild(row);
+}
+function calcAppliances(){
+  var totalU=0;
+  applRows.querySelectorAll(".appliance-row").forEach(function(row){
+    var a=APPLIANCES[parseInt(row.querySelector(".a-name").value)];
+    var q=parseFloat(row.querySelector(".a-qty").value)||0;
+    var h=parseFloat(row.querySelector(".a-hrs").value)||0;
+    var u=a.watts*q*h*30/1000;
+    // Fridge/freezer duty cycle ~ 60% effective
+    if(a.name.indexOf("Refrigerator")===0 || a.name.indexOf("Freezer")===0) u=u*0.6;
+    totalU+=u;
+    row.querySelector(".a-units").value=Math.round(u)+" u";
+  });
+  document.getElementById("applUnits").textContent=Math.round(totalU)+" units / month";
+  window._applUnits=Math.round(totalU);
+  var applTotal = totalU>0 ? calcTotalFor(Math.round(totalU), state.type) : 0;
+  document.getElementById("applCost").textContent = totalU>0 ? "• in units ka estimated bill "+fmt(applTotal)+" (usi slab + tax hisab se)" : "";
+  return totalU;
+}
+function updateApplianceCost(){ if(typeof calcAppliances==="function" && document.getElementById("applRows").children.length) calcAppliances(); }
+document.getElementById("addAppliance").addEventListener("click", function(){ addApplianceRow(3,1,10); calcAppliances(); });
+document.getElementById("useAppliances").addEventListener("click", function(){
+  var u=window._applUnits||0;
+  if(u<=0){ showToast("Pehle koi appliance add karein"); return; }
+  document.getElementById("units").value=u;
+  calc(); window.scrollTo({top:0,behavior:"smooth"}); showToast(u+" units bill calculator mein laga diye ✓");
+});
+// starter rows: realistic sample home (generic, no personal data)
+addApplianceRow(0,1,8);   // AC 1.5 ton
+addApplianceRow(3,3,12);  // fans
+addApplianceRow(5,1,24);  // fridge
+addApplianceRow(6,6,6);   // lights
+addApplianceRow(7,1,4);   // TV
+calc();
+calcAppliances();
+</script>
+</body>
+</html>
